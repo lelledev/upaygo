@@ -1,22 +1,33 @@
 name: Go
-on: [push]
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly, so that new vulnerabilities and Stripe API changes surface
+    # even when nothing is being merged.
+    - cron: "30 6 * * 1"
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
     steps:
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version: 1.26
-        id: go
-
-      - name: Check out code into the Go module directory
+      - name: Check out code
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
 
       - name: Stripe legacy API guard
         run: |
@@ -32,24 +43,12 @@ jobs:
             exit 1
           fi
 
-      - name: Swagger - Installation
-        run: go install github.com/swaggo/swag/cmd/swag@latest
-
-      - name: Swagger - Init
-        run: ~/go/bin/swag init
-
-      - name: Get dependencies
+      # Uses the swag version from go.mod, so the generator and library match.
+      - name: Swagger - Check docs are up to date
         run: |
-          go get -v -t -d ./...
-          if [ -f Gopkg.toml ]; then
-              curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
-              dep ensure
-          fi
-
-      - name: Config
-        run: |
-          cp config.json.dist config.json
-          sed -i 's/pk_xxx/${{ secrets.STRIPE_PK }}/g; s/sk_xxx/${{ secrets.STRIPE_SK }}/g' config.json
+          version=$(go list -m -f '{{.Version}}' github.com/swaggo/swag)
+          go run "github.com/swaggo/swag/cmd/swag@$version" init
+          git diff --exit-code -- docs
 
       - name: Build
         run: go build -v .
@@ -57,5 +56,64 @@ jobs:
       - name: Tests - Unit
         run: go test ./... -failfast -tags=unit
 
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.16.0
+          args: --build-tags=unit,stripe
+
+  stripe:
+    name: Stripe tests
+    # Pull requests from forks cannot read the Stripe secrets.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Config
+        env:
+          STRIPE_PK: ${{ secrets.STRIPE_PK }}
+          STRIPE_SK: ${{ secrets.STRIPE_SK }}
+        run: sed "s/pk_xxx/$STRIPE_PK/g; s/sk_xxx/$STRIPE_SK/g" config.json.dist > config.json
+
       - name: Tests - Stripe
-        run: go test ./... -failfast -tags=stripe -config=/home/runner/work/upaygo/upaygo/config.json
+        run: go test ./... -failfast -tags=stripe -config="$GITHUB_WORKSPACE/config.json"
+
+  vulnerabilities:
+    name: Vulnerabilities
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: govulncheck
+        uses: golang/govulncheck-action@v1
+        with:
+          repo-checkout: false
+          # Empty, because the default ("stable") overrides go-version-file.
+          go-version-input: ""
+          go-version-file: go.mod

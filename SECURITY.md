@@ -2,20 +2,24 @@
 
 ## Supported Versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+Security fixes are made on the `main` branch only. If you run an older commit
+or the `v1.0.0` tag, update to the latest `main` to get them.
 
 ## Reporting a Vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please do not open a public issue, pull request or discussion for a security
+problem.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Report it privately through
+[GitHub private vulnerability reporting](https://github.com/lelledev/upaygo/security/advisories/new),
+and include:
+
+- the affected commit or version
+- what an attacker could do
+- the steps or a request that reproduces the problem
+
+Never include real Stripe keys or cardholder data in a report.
+
+You can follow the report and talk to the maintainer in the private advisory.
+Once a fix is on `main`, the advisory can be published with credit to you, if
+you want it.
