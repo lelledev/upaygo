@@ -11,7 +11,7 @@ import (
 	apppaymentintent "github.com/lelledev/upaygo/payment/intent"
 	apppaymentsource "github.com/lelledev/upaygo/payment/source"
 
-	"github.com/stripe/stripe-go/v82"
+	"github.com/stripe/stripe-go/v87"
 )
 
 // Create creates an intent in Stripe and returns it as an instance of Intent
@@ -33,9 +33,9 @@ func Create(a appamount.Amount, p apppaymentsource.Source, c appcustomer.Custome
 		ConfirmationMethod: new("manual"),
 		CaptureMethod:      new("manual"),
 		// Explicit types avoid Dashboard redirect methods (no return_url on this
-		// API). payment_method_types is compatible with confirmation_method;
+		// API). allowed_payment_method_types is compatible with confirmation_method;
 		// automatic_payment_methods is not (Stripe rejects both together).
-		PaymentMethodTypes: []*string{new("card")},
+		AllowedPaymentMethodTypes: []*string{new("card")},
 	}
 
 	if c != nil {

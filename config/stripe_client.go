@@ -3,7 +3,7 @@ package appconfig
 import (
 	"fmt"
 
-	"github.com/stripe/stripe-go/v82"
+	"github.com/stripe/stripe-go/v87"
 )
 
 // GetStripeClientByCurrency returns a Stripe client bound to the secret key

@@ -7,7 +7,7 @@ import (
 	appcustomer "github.com/lelledev/upaygo/customer"
 	apppaymentsource "github.com/lelledev/upaygo/payment/source"
 
-	"github.com/stripe/stripe-go/v82"
+	"github.com/stripe/stripe-go/v87"
 )
 
 func FromStripeToAppIntent(intent stripe.PaymentIntent) Intent {

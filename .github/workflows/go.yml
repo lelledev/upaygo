@@ -32,7 +32,7 @@ jobs:
       - name: Stripe legacy API guard
         run: |
           status=0
-          matches=$(grep -RnE --include='*.go' --exclude-dir=vendor 'stripe[A-Za-z0-9_]*\.Key\b|stripe-go/v82/(paymentintent|customer)\b' .) || status=$?
+          matches=$(grep -RnE --include='*.go' --exclude-dir=vendor 'stripe[A-Za-z0-9_]*\.Key\b|stripe-go/v[0-9]+/(paymentintent|customer)\b' .) || status=$?
           if [ "$status" -gt 1 ]; then
             echo "Unable to scan Go sources for legacy stripe-go API usage"
             exit 1

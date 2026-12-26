@@ -67,7 +67,7 @@ All Stripe calls go through a per-currency client built by
 `appconfig.GetStripeClientByCurrency` (the stripe-go `stripe.Client` API), so
 the secret key is bound to the client instead of shared global state. The
 deprecated global key (`stripe.Key`) and the legacy resource packages
-(`stripe-go/v82/paymentintent`, `stripe-go/v82/customer`) must not be used:
+(`stripe-go/v87/paymentintent`, `stripe-go/v87/customer`) must not be used:
 the pre-commit hook and CI reject them.
 
 ## Tests

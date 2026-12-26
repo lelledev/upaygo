@@ -11,7 +11,7 @@ import (
 
 	appconfig "github.com/lelledev/upaygo/config"
 
-	"github.com/stripe/stripe-go/v82"
+	"github.com/stripe/stripe-go/v87"
 )
 
 // NewIntent creates a payment intent on the c currency Stripe account

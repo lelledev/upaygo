@@ -21,7 +21,7 @@ import (
 	appstripetest "github.com/lelledev/upaygo/internal/stripetest"
 
 	"github.com/gorilla/mux"
-	"github.com/stripe/stripe-go/v82"
+	"github.com/stripe/stripe-go/v87"
 )
 
 const (
@@ -73,9 +73,9 @@ func createTestIntent() (string, error) {
 		SetupFutureUsage:   new("off_session"),
 		ConfirmationMethod: new("manual"),
 		CaptureMethod:      new("manual"),
-		// payment_method_types is compatible with confirmation_method;
+		// allowed_payment_method_types is compatible with confirmation_method;
 		// automatic_payment_methods is not (Stripe rejects both together).
-		PaymentMethodTypes: []*string{new("card")},
+		AllowedPaymentMethodTypes: []*string{new("card")},
 	}
 
 	intent, e := appstripetest.NewIntent(cur.GetISO4217(), pip)
