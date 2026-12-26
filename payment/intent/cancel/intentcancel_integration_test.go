@@ -14,7 +14,7 @@ import (
 	appstripetest "github.com/lelledev/upaygo/internal/stripetest"
 	apppaymentintentcancel "github.com/lelledev/upaygo/payment/intent/cancel"
 
-	"github.com/stripe/stripe-go/v82"
+	"github.com/stripe/stripe-go/v87"
 )
 
 func TestMain(m *testing.M) {
@@ -66,9 +66,9 @@ func TestCancel(t *testing.T) {
 				Confirm:            new(tc.confirm),
 				CaptureMethod:      new("manual"),
 				PaymentMethod:      new(tc.paymentMethod),
-				// payment_method_types is compatible with confirmation_method;
+				// allowed_payment_method_types is compatible with confirmation_method;
 				// automatic_payment_methods is not (Stripe rejects both together).
-				PaymentMethodTypes: []*string{new("card")},
+				AllowedPaymentMethodTypes: []*string{new("card")},
 			}
 
 			intent, e := appstripetest.NewIntent(cur.GetISO4217(), pip)

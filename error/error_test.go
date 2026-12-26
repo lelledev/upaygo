@@ -13,7 +13,7 @@ import (
 
 	apperror "github.com/lelledev/upaygo/error"
 
-	"github.com/stripe/stripe-go/v82"
+	"github.com/stripe/stripe-go/v87"
 )
 
 func TestAsStripeError(t *testing.T) {

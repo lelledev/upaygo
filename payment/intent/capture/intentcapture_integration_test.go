@@ -14,7 +14,7 @@ import (
 	appstripetest "github.com/lelledev/upaygo/internal/stripetest"
 	apppaymentintentcapture "github.com/lelledev/upaygo/payment/intent/capture"
 
-	"github.com/stripe/stripe-go/v82"
+	"github.com/stripe/stripe-go/v87"
 )
 
 func TestMain(m *testing.M) {
@@ -53,9 +53,9 @@ func TestCapture(t *testing.T) {
 		Confirm:            new(true),
 		CaptureMethod:      new("manual"),
 		PaymentMethod:      new("pm_card_visa"),
-		// payment_method_types is compatible with confirmation_method;
+		// allowed_payment_method_types is compatible with confirmation_method;
 		// automatic_payment_methods is not (Stripe rejects both together).
-		PaymentMethodTypes: []*string{new("card")},
+		AllowedPaymentMethodTypes: []*string{new("card")},
 	}
 
 	intent, e := appstripetest.NewIntent(cur.GetISO4217(), pip)
@@ -84,9 +84,9 @@ func TestCaptureWithSCACard(t *testing.T) {
 		Confirm:            new(true),
 		CaptureMethod:      new("manual"),
 		PaymentMethod:      new("pm_card_authenticationRequiredOnSetup"),
-		// payment_method_types is compatible with confirmation_method;
+		// allowed_payment_method_types is compatible with confirmation_method;
 		// automatic_payment_methods is not (Stripe rejects both together).
-		PaymentMethodTypes: []*string{new("card")},
+		AllowedPaymentMethodTypes: []*string{new("card")},
 	}
 
 	intent, e := appstripetest.NewIntent(cur.GetISO4217(), pip)
