@@ -14,7 +14,7 @@ import (
 	appstripetest "github.com/lelledev/upaygo/internal/stripetest"
 	apppaymentintentget "github.com/lelledev/upaygo/payment/intent/get"
 
-	"github.com/stripe/stripe-go/v82"
+	"github.com/stripe/stripe-go/v87"
 )
 
 func TestMain(m *testing.M) {
@@ -50,7 +50,7 @@ func TestGet(t *testing.T) {
 		Amount:   new(am),
 		Currency: new(cur.GetISO4217()),
 		// Restrict to card so Dashboard redirect methods are not enabled.
-		PaymentMethodTypes: []*string{new("card")},
+		AllowedPaymentMethodTypes: []*string{new("card")},
 	}
 
 	intent, e := appstripetest.NewIntent(cur.GetISO4217(), pip)
