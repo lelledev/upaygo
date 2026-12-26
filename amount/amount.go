@@ -12,9 +12,9 @@ type Amount interface {
 }
 
 type a struct {
-	A int                  `json:"amount"`
+	A int                  `json:"amount"` // In the currency's smallest unit
 	C appcurrency.Currency `json:"currency"`
-}
+} // @name Amount
 
 // GetAmount exposes a.A value
 func (a *a) GetAmount() int {

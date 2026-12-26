@@ -20,7 +20,7 @@ const docTemplate = `{
     "paths": {
         "/payment_intents": {
             "post": {
-                "description": "Create an unconfirmed and manual intent",
+                "description": "Create an intent that is confirmed and captured in separate calls",
                 "consumes": [
                     "application/x-www-form-urlencoded"
                 ],
@@ -34,28 +34,28 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Intent's currency",
+                        "description": "ISO 4217 currency code, which selects the Stripe keys",
                         "name": "currency",
                         "in": "formData",
                         "required": true
                     },
                     {
                         "type": "integer",
-                        "description": "Intent's amount",
+                        "description": "Amount in the currency's smallest unit, such as 1099 for 10.99 EUR",
                         "name": "amount",
                         "in": "formData",
                         "required": true
                     },
                     {
                         "type": "string",
-                        "description": "Intent's payment source",
+                        "description": "Stripe PaymentMethod ID (pm_...)",
                         "name": "payment_source",
                         "in": "formData",
                         "required": true
                     },
                     {
                         "type": "string",
-                        "description": "Intent's customer reference",
+                        "description": "Existing Stripe customer ID (cus_...)",
                         "name": "customer_reference",
                         "in": "formData"
                     }
@@ -64,25 +64,37 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "interface"
+                            "$ref": "#/definitions/Intent"
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Missing or invalid parameter, or a request that Stripe rejects",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
                         }
                     },
-                    "405": {
-                        "description": "Method Not Allowed",
+                    "402": {
+                        "description": "Card declined",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
                         }
                     },
                     "500": {
-                        "description": "Internal Server Error",
+                        "description": "Service error, such as an invalid Stripe key",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "502": {
+                        "description": "Stripe error",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "default": {
+                        "description": "Any other 4xx status from Stripe",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
                         }
                     }
                 }
@@ -91,9 +103,6 @@ const docTemplate = `{
         "/payment_intents/{id}": {
             "get": {
                 "description": "Get an existing intent",
-                "consumes": [
-                    "application/x-www-form-urlencoded"
-                ],
                 "produces": [
                     "application/json"
                 ],
@@ -104,16 +113,16 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Intent's ID",
+                        "description": "Stripe PaymentIntent ID (pi_...)",
                         "name": "id",
                         "in": "path",
                         "required": true
                     },
                     {
                         "type": "string",
-                        "description": "Intent's currency",
+                        "description": "ISO 4217 currency code, which selects the Stripe keys",
                         "name": "currency",
-                        "in": "formData",
+                        "in": "query",
                         "required": true
                     }
                 ],
@@ -121,25 +130,37 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "interface"
+                            "$ref": "#/definitions/Intent"
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Missing or invalid parameter, or a request that Stripe rejects",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
                         }
                     },
-                    "405": {
-                        "description": "Method Not Allowed",
+                    "404": {
+                        "description": "Intent not found",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
                         }
                     },
                     "500": {
-                        "description": "Internal Server Error",
+                        "description": "Service error, such as an invalid Stripe key",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "502": {
+                        "description": "Stripe error",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "default": {
+                        "description": "Any other 4xx status from Stripe",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
                         }
                     }
                 }
@@ -147,7 +168,7 @@ const docTemplate = `{
         },
         "/payment_intents/{id}/cancel": {
             "post": {
-                "description": "Cancel an confirmed intent",
+                "description": "Cancel an intent that hasn't been captured",
                 "consumes": [
                     "application/x-www-form-urlencoded"
                 ],
@@ -161,14 +182,14 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Intent's ID",
+                        "description": "Stripe PaymentIntent ID (pi_...)",
                         "name": "id",
                         "in": "path",
                         "required": true
                     },
                     {
                         "type": "string",
-                        "description": "Intent's currency",
+                        "description": "ISO 4217 currency code, which selects the Stripe keys",
                         "name": "currency",
                         "in": "formData",
                         "required": true
@@ -178,25 +199,37 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "interface"
+                            "$ref": "#/definitions/Intent"
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Missing or invalid parameter, or a request that Stripe rejects",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
                         }
                     },
-                    "405": {
-                        "description": "Method Not Allowed",
+                    "404": {
+                        "description": "Intent not found",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
                         }
                     },
                     "500": {
-                        "description": "Internal Server Error",
+                        "description": "Service error, such as an invalid Stripe key",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "502": {
+                        "description": "Stripe error",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "default": {
+                        "description": "Any other 4xx status from Stripe",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
                         }
                     }
                 }
@@ -204,7 +237,7 @@ const docTemplate = `{
         },
         "/payment_intents/{id}/capture": {
             "post": {
-                "description": "Capture an confirmed intent",
+                "description": "Capture an authorized intent, whose status is requires_capture",
                 "consumes": [
                     "application/x-www-form-urlencoded"
                 ],
@@ -218,14 +251,14 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Intent's ID",
+                        "description": "Stripe PaymentIntent ID (pi_...)",
                         "name": "id",
                         "in": "path",
                         "required": true
                     },
                     {
                         "type": "string",
-                        "description": "Intent's currency",
+                        "description": "ISO 4217 currency code, which selects the Stripe keys",
                         "name": "currency",
                         "in": "formData",
                         "required": true
@@ -235,25 +268,43 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "interface"
+                            "$ref": "#/definitions/Intent"
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Missing or invalid parameter, or a request that Stripe rejects",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
                         }
                     },
-                    "405": {
-                        "description": "Method Not Allowed",
+                    "402": {
+                        "description": "Card declined",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Intent not found",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
                         }
                     },
                     "500": {
-                        "description": "Internal Server Error",
+                        "description": "Service error, such as an invalid Stripe key",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "502": {
+                        "description": "Stripe error",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "default": {
+                        "description": "Any other 4xx status from Stripe",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
                         }
                     }
                 }
@@ -261,7 +312,7 @@ const docTemplate = `{
         },
         "/payment_intents/{id}/confirm": {
             "post": {
-                "description": "Confirm an unconfirmed intent",
+                "description": "Confirm an intent, again after 3D Secure if the status was requires_action",
                 "consumes": [
                     "application/x-www-form-urlencoded"
                 ],
@@ -275,14 +326,14 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Intent's ID",
+                        "description": "Stripe PaymentIntent ID (pi_...)",
                         "name": "id",
                         "in": "path",
                         "required": true
                     },
                     {
                         "type": "string",
-                        "description": "Intent's currency",
+                        "description": "ISO 4217 currency code, which selects the Stripe keys",
                         "name": "currency",
                         "in": "formData",
                         "required": true
@@ -292,25 +343,43 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "interface"
+                            "$ref": "#/definitions/Intent"
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Missing or invalid parameter, or a request that Stripe rejects",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
                         }
                     },
-                    "405": {
-                        "description": "Method Not Allowed",
+                    "402": {
+                        "description": "Card declined",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Intent not found",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
                         }
                     },
                     "500": {
-                        "description": "Internal Server Error",
+                        "description": "Service error, such as an invalid Stripe key",
                         "schema": {
-                            "$ref": "#/definitions/apperror.RESTError"
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "502": {
+                        "description": "Stripe error",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "default": {
+                        "description": "Any other 4xx status from Stripe",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
                         }
                     }
                 }
@@ -318,10 +387,98 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "apperror.RESTError": {
+        "Amount": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "description": "In the currency's smallest unit",
+                    "type": "integer"
+                },
+                "currency": {
+                    "$ref": "#/definitions/Currency"
+                }
+            }
+        },
+        "Currency": {
+            "type": "object",
+            "properties": {
+                "ISO_4217": {
+                    "description": "ISO 4217 currency code",
+                    "type": "string"
+                }
+            }
+        },
+        "Customer": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "gateway_reference": {
+                    "description": "Stripe customer ID",
+                    "type": "string"
+                }
+            }
+        },
+        "Error": {
             "type": "object",
             "properties": {
                 "error": {
+                    "type": "string"
+                }
+            }
+        },
+        "Intent": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "$ref": "#/definitions/Amount"
+                },
+                "confirmation_method": {
+                    "description": "Always \"manual\" for intents created by this API",
+                    "type": "string"
+                },
+                "created_at": {
+                    "description": "Creation time",
+                    "type": "string"
+                },
+                "customer": {
+                    "$ref": "#/definitions/Customer"
+                },
+                "gateway_reference": {
+                    "description": "Stripe PaymentIntent ID",
+                    "type": "string"
+                },
+                "next_action": {
+                    "description": "Type of the next action, or empty if there is none",
+                    "type": "string"
+                },
+                "off_session": {
+                    "description": "Whether the card is set up for later off-session payments",
+                    "type": "boolean"
+                },
+                "payment_source": {
+                    "$ref": "#/definitions/PaymentSource"
+                },
+                "status": {
+                    "$ref": "#/definitions/Status"
+                }
+            }
+        },
+        "PaymentSource": {
+            "type": "object",
+            "properties": {
+                "gateway_reference": {
+                    "description": "Stripe PaymentMethod ID",
+                    "type": "string"
+                }
+            }
+        },
+        "Status": {
+            "type": "object",
+            "properties": {
+                "gateway_reference": {
+                    "description": "Stripe PaymentIntent status, such as requires_capture",
                     "type": "string"
                 }
             }

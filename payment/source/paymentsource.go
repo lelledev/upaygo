@@ -5,8 +5,8 @@ type Source interface {
 }
 
 type ps struct {
-	R string `json:"gateway_reference"` // Gateway reference
-}
+	R string `json:"gateway_reference"` // Stripe PaymentMethod ID
+} // @name PaymentSource
 
 // GetGatewayReference exposes ps.R value
 func (ps *ps) GetGatewayReference() string {

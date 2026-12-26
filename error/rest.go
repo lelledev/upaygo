@@ -8,7 +8,7 @@ import (
 // RESTError is the JSON body returned for failed HTTP requests.
 type RESTError struct {
 	M string `json:"error"`
-}
+} // @name Error
 
 // Error implements the error interface.
 func (e *RESTError) Error() string {

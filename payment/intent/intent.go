@@ -26,17 +26,17 @@ type Intent interface {
 }
 
 type i struct {
-	R    string    `json:"gateway_reference"`   // Gateway reference
-	CM   string    `json:"confirmation_method"` // Confirmation method
-	NA   string    `json:"next_action"`         // Next Action
-	OFFS bool      `json:"off_session"`         // Off session
-	CT   time.Time `json:"created_at"`          // Create At
+	R    string    `json:"gateway_reference"`   // Stripe PaymentIntent ID
+	CM   string    `json:"confirmation_method"` // Always "manual" for intents created by this API
+	NA   string    `json:"next_action"`         // Type of the next action, or empty if there is none
+	OFFS bool      `json:"off_session"`         // Whether the card is set up for later off-session payments
+	CT   time.Time `json:"created_at"`          // Creation time
 
 	C  appcustomer.Customer    `json:"customer"`
 	PS apppaymentsource.Source `json:"payment_source"`
 	A  appamount.Amount        `json:"amount"`
 	S  status                  `json:"status"`
-}
+} // @name Intent
 
 // GetGatewayReference exposes i.R value
 func (i *i) GetGatewayReference() string {

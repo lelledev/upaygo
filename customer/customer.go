@@ -6,9 +6,9 @@ type Customer interface {
 }
 
 type c struct {
-	R     string `json:"gateway_reference"` // Gateway reference
+	R     string `json:"gateway_reference"` // Stripe customer ID
 	Email string `json:"email"`
-}
+} // @name Customer
 
 // GetGatewayReference exposes c.R value
 func (c *c) GetGatewayReference() string {

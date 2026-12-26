@@ -25,16 +25,19 @@ const (
 )
 
 // @Summary Confirm an intent
-// @Description Confirm an unconfirmed intent
+// @Description Confirm an intent, again after 3D Secure if the status was requires_action
 // @Tags Intent
 // @Accept x-www-form-urlencoded
 // @Produce json
-// @Param id path string true "Intent's ID"
-// @Param currency formData string true "Intent's currency"
-// @Success 200 {interface} apppaymentintent.Intent
-// @Failure 400 {object} apperror.RESTError
-// @Failure 405 {object} apperror.RESTError
-// @Failure 500 {object} apperror.RESTError
+// @Param id path string true "Stripe PaymentIntent ID (pi_...)"
+// @Param currency formData string true "ISO 4217 currency code, which selects the Stripe keys"
+// @Success 200 {object} apppaymentintent.i
+// @Failure 400 {object} apperror.RESTError "Missing or invalid parameter, or a request that Stripe rejects"
+// @Failure 402 {object} apperror.RESTError "Card declined"
+// @Failure 404 {object} apperror.RESTError "Intent not found"
+// @Failure 500 {object} apperror.RESTError "Service error, such as an invalid Stripe key"
+// @Failure 502 {object} apperror.RESTError "Stripe error"
+// @Failure default {object} apperror.RESTError "Any other 4xx status from Stripe"
 // @Router /payment_intents/{id}/confirm [post]
 func Handler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", responseTye)

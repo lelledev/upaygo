@@ -8,5 +8,5 @@ const (
 )
 
 type status struct {
-	S string `json:"gateway_reference"`
-}
+	S string `json:"gateway_reference"` // Stripe PaymentIntent status, such as requires_capture
+} // @name Status

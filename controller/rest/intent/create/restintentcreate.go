@@ -27,18 +27,20 @@ const (
 )
 
 // @Summary Create an intent
-// @Description Create an unconfirmed and manual intent
+// @Description Create an intent that is confirmed and captured in separate calls
 // @Tags Intent
 // @Accept x-www-form-urlencoded
 // @Produce json
-// @Param currency formData string true "Intent's currency"
-// @Param amount formData int true "Intent's amount"
-// @Param payment_source formData string true "Intent's payment source"
-// @Param customer_reference formData string false "Intent's customer reference"
-// @Success 200 {interface} apppaymentintent.Intent
-// @Failure 400 {object} apperror.RESTError
-// @Failure 405 {object} apperror.RESTError
-// @Failure 500 {object} apperror.RESTError
+// @Param currency formData string true "ISO 4217 currency code, which selects the Stripe keys"
+// @Param amount formData int true "Amount in the currency's smallest unit, such as 1099 for 10.99 EUR"
+// @Param payment_source formData string true "Stripe PaymentMethod ID (pm_...)"
+// @Param customer_reference formData string false "Existing Stripe customer ID (cus_...)"
+// @Success 200 {object} apppaymentintent.i
+// @Failure 400 {object} apperror.RESTError "Missing or invalid parameter, or a request that Stripe rejects"
+// @Failure 402 {object} apperror.RESTError "Card declined"
+// @Failure 500 {object} apperror.RESTError "Service error, such as an invalid Stripe key"
+// @Failure 502 {object} apperror.RESTError "Stripe error"
+// @Failure default {object} apperror.RESTError "Any other 4xx status from Stripe"
 // @Router /payment_intents [post]
 func Handler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", responseTye)

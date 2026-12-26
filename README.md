@@ -1,8 +1,6 @@
 ![Go Tests](https://github.com/lelledev/upaygo/workflows/Go/badge.svg)
 ![CodeQL Advanced](https://github.com/lelledev/upaygo/workflows/CodeQL%20Advanced/badge.svg)
 
-[![Run in Postman](https://run.pstmn.io/button.svg)](https://app.getpostman.com/run-collection/bf7491736c431cd822f6)
-
 # uPay in Golang
 
 Payment Gateway Microservice in Golang
@@ -63,6 +61,10 @@ currency codes in capitals, such as `EUR`. A currency that isn't listed uses the
 `config.json` is ignored by Git, because it holds secret keys.
 
 ## API
+
+The API is described in the OpenAPI 2.0 standard, in [docs/swagger.yaml](docs/swagger.yaml)
+and [docs/swagger.json](docs/swagger.json). Any API client that reads OpenAPI can
+import either file, and the running service shows it at `/swagger/index.html`.
 
 | Method | Path | Parameters |
 | --- | --- | --- |
