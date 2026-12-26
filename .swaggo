@@ -1,0 +1,5 @@
+// The API's JSON uses interfaces. These lines point swag at the structs behind them.
+replace github.com/lelledev/upaygo/amount.Amount github.com/lelledev/upaygo/amount.a
+replace github.com/lelledev/upaygo/currency.Currency github.com/lelledev/upaygo/currency.c
+replace github.com/lelledev/upaygo/customer.Customer github.com/lelledev/upaygo/customer.c
+replace github.com/lelledev/upaygo/payment/source.Source github.com/lelledev/upaygo/payment/source.ps

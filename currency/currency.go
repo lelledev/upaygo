@@ -12,8 +12,8 @@ type Currency interface {
 }
 
 type c struct {
-	ISO4217 string `json:"ISO_4217"` // 3 Char symbol - ISO 4217
-}
+	ISO4217 string `json:"ISO_4217"` // ISO 4217 currency code
+} // @name Currency
 
 // GetISO4217 exposes c.ISO4217 value
 func (c *c) GetISO4217() string {
